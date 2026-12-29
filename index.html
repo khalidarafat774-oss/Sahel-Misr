@@ -193,13 +193,50 @@ td .wind-pill{display:inline-block;min-width:64px;padding:1px 9px;border-radius:
   background:var(--w-solid);color:var(--w-on);font-weight:700}
 .detail-grid .m.wind-metric{background:var(--w-bg);border:1.5px solid var(--w-solid)}
 .detail-grid .m.wind-metric .lab,.detail-grid .m.wind-metric .sub{color:var(--w-fg)}
-.wind-legend{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
-.wind-legend .wl-title{align-self:center;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
-.wind-legend .wl-scale{display:flex;flex:1 1 420px;border-radius:11px;overflow:hidden;border:1px solid var(--line2)}
-.wind-legend .wl-seg{flex:1 1 0;min-width:64px;padding:5px 2px 4px;text-align:center;
-  background:var(--w-solid);color:var(--w-on);line-height:1.35}
-.wind-legend .wl-seg b{display:block;font-size:12px}
-.wind-legend .wl-seg span{font-size:11px;font-weight:600;opacity:.92}
+/* wave height scale (m): calm blue -> green -> yellow -> orange -> red -> purple (2 m+) */
+.vscale-0{--v-bg:#e0f2fe;--v-solid:#38bdf8;--v-fg:#075985;--v-on:#082f49}
+.vscale-1{--v-bg:#dcfce7;--v-solid:#4ade80;--v-fg:#14532d;--v-on:#052e16}
+.vscale-2{--v-bg:#fef9c3;--v-solid:#facc15;--v-fg:#713f12;--v-on:#422006}
+.vscale-3{--v-bg:#ffedd5;--v-solid:#fb923c;--v-fg:#7c2d12;--v-on:#431407}
+.vscale-4{--v-bg:#fee2e2;--v-solid:#dc2626;--v-fg:#7f1d1d;--v-on:#ffffff}
+.vscale-5{--v-bg:#ffe4e6;--v-solid:#be123c;--v-fg:#881337;--v-on:#ffffff}
+.vscale-6{--v-bg:#ede9fe;--v-solid:#7c3aed;--v-fg:#4c1d95;--v-on:#ffffff}
+.metric.wave-metric{background:var(--v-bg);border:1.5px solid var(--v-solid);transition:background .3s ease,border-color .3s ease}
+.metric.wave-metric .lab{color:var(--v-fg)}
+.metric.wave-metric .sub{color:var(--v-fg)}
+.wave-tag{display:inline-block;margin-inline-start:5px;padding:0 8px;border-radius:999px;
+  background:var(--v-solid);color:var(--v-on);font-size:11px;font-weight:700;line-height:1.7;vertical-align:1px}
+.wave-value{display:inline-block;min-width:52px;padding:1px 10px;border-radius:999px;
+  background:var(--v-solid);color:var(--v-on);box-shadow:0 3px 10px rgba(14,46,68,.18)}
+.metric.wave-metric .val small{color:var(--v-fg);font-weight:700}
+.metric.wave-metric .compass .ring{border-color:var(--v-solid);
+  background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.85),rgba(255,255,255,.35) 72%)}
+.card.wave-hot{border:2px solid var(--v-solid);box-shadow:0 10px 28px rgba(14,46,68,.16)}
+.card.wave-hot.selected{box-shadow:0 0 0 1px var(--wave),0 14px 34px rgba(2,132,199,.22)}
+.wave-alert{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;
+  background:var(--v-solid);color:var(--v-on);font-size:12px;font-weight:700;white-space:nowrap}
+.cell .wave-pill{display:inline-block;min-width:34px;padding:0 4px;border-radius:999px;
+  background:var(--v-solid);color:var(--v-on);font-weight:700;font-size:11px;line-height:1.65}
+td .wave-pill{display:inline-block;min-width:64px;padding:1px 9px;border-radius:999px;
+  background:var(--v-solid);color:var(--v-on);font-weight:700}
+.detail-grid .m.wave-metric{background:var(--v-bg);border:1.5px solid var(--v-solid)}
+.detail-grid .m.wave-metric .lab,.detail-grid .m.wave-metric .sub{color:var(--v-fg)}
+/* compact side keys for the wave + wind colour scales */
+.scale-keys{display:flex;flex-direction:column;gap:4px;width:fit-content;max-width:100%;
+  margin:-6px 0 12px;margin-inline-start:auto}
+.scale-key{display:flex;align-items:center;gap:7px}
+.scale-key .sk-title{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;min-width:64px}
+.scale-key .sk-scale{display:flex;width:340px;max-width:calc(100vw - 130px);border-radius:7px;
+  overflow:hidden;border:1px solid var(--line2)}
+.scale-key .sk-seg{flex:1 1 0;padding:1px 0;text-align:center;font-size:10.5px;font-weight:700;line-height:1.6}
+.scale-key .sk-seg.wscale-0,.scale-key .sk-seg.wscale-1,.scale-key .sk-seg.wscale-2,
+.scale-key .sk-seg.wscale-3,.scale-key .sk-seg.wscale-4,.scale-key .sk-seg.wscale-5,
+.scale-key .sk-seg.wscale-6{background:var(--w-solid);color:var(--w-on)}
+.scale-key .sk-seg.vscale-0,.scale-key .sk-seg.vscale-1,.scale-key .sk-seg.vscale-2,
+.scale-key .sk-seg.vscale-3,.scale-key .sk-seg.vscale-4,.scale-key .sk-seg.vscale-5,
+.scale-key .sk-seg.vscale-6{background:var(--v-solid);color:var(--v-on)}
+@media (max-width:560px){.scale-keys{margin-inline-start:0;width:100%}
+  .scale-key .sk-scale{flex:1;width:auto;max-width:none}}
 .drop{width:44px;height:54px;margin:6px auto 0;display:block}
 .strip{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
 .cell{background:#f4fafc;border:1px solid var(--line);border-radius:10px;
@@ -419,16 +456,18 @@ footer .credit{margin-top:8px;color:var(--faint);font-size:12.5px;letter-spacing
         <span><i class="sw" style="background:var(--rain)"></i>المطر</span>
       </div>
     </div>
-    <div class="wind-legend" aria-label="مقياس ألوان سرعة الريح بالكيلومتر في الساعة">
-      <span class="wl-title">لون الريح حسب سرعتها (كم/س)</span>
-      <div class="wl-scale">
-        <div class="wl-seg wscale-0"><b class="num">&lt;10</b><span>هادئة</span></div>
-        <div class="wl-seg wscale-1"><b class="num">10–19</b><span>خفيفة</span></div>
-        <div class="wl-seg wscale-2"><b class="num">20–29</b><span>معتدلة</span></div>
-        <div class="wl-seg wscale-3"><b class="num">30–39</b><span>نشطة</span></div>
-        <div class="wl-seg wscale-4"><b class="num">40–49</b><span>قوية</span></div>
-        <div class="wl-seg wscale-5"><b class="num">50–59</b><span>قوية جدًا</span></div>
-        <div class="wl-seg wscale-6"><b class="num">60+</b><span>عاصفة</span></div>
+    <div class="scale-keys">
+      <div class="scale-key" aria-label="مقياس ألوان ارتفاع الموج بالمتر: أقل من 0.5 هادئ، حتى 0.75 خفيف، حتى 1 معتدل، حتى 1.25 يقترب من الحد، من 1.25 مرتفع، من 1.6 مرتفع جدًا، من 2 عالٍ جدًا">
+        <span class="sk-title">الموج (م)</span>
+        <div class="sk-scale num" aria-hidden="true">
+          <span class="sk-seg vscale-0" title="هادئ">&lt;0.5</span><span class="sk-seg vscale-1" title="خفيف">0.5–0.75</span><span class="sk-seg vscale-2" title="معتدل">0.75–1</span><span class="sk-seg vscale-3" title="يقترب من حد 1.25">1–1.25</span><span class="sk-seg vscale-4" title="مرتفع — فوق حد 1.25">1.25–1.6</span><span class="sk-seg vscale-5" title="مرتفع جدًا">1.6–2</span><span class="sk-seg vscale-6" title="عالٍ جدًا">2+</span>
+        </div>
+      </div>
+      <div class="scale-key" aria-label="مقياس ألوان سرعة الريح بالكيلومتر في الساعة: أقل من 10 هادئة، حتى 20 خفيفة، حتى 30 معتدلة، حتى 40 نشطة، حتى 50 قوية، حتى 60 قوية جدًا، من 60 عاصفة">
+        <span class="sk-title">الريح (كم/س)</span>
+        <div class="sk-scale num" aria-hidden="true">
+          <span class="sk-seg wscale-0" title="هادئة">&lt;10</span><span class="sk-seg wscale-1" title="خفيفة">10–19</span><span class="sk-seg wscale-2" title="معتدلة">20–29</span><span class="sk-seg wscale-3" title="نشطة">30–39</span><span class="sk-seg wscale-4" title="قوية">40–49</span><span class="sk-seg wscale-5" title="قوية جدًا">50–59</span><span class="sk-seg wscale-6" title="عاصفة">60+</span>
+        </div>
       </div>
     </div>
     <div class="controls" aria-label="التوقيت والعرض">
@@ -592,6 +631,22 @@ function windScale(v){
     if(v<WIND_SCALE[i].max)return{level:i,label:WIND_SCALE[i].label,arrow:WIND_SCALE[i].arrow,cls:"wscale-"+i};
   }
   return{level:6,label:"عاصفة",arrow:"#7c3aed",cls:"wscale-6"};
+}
+var WAVE_SCALE=[
+  {max:0.5,label:"هادئ",arrow:"#0284c7"},
+  {max:0.75,label:"خفيف",arrow:"#16a34a"},
+  {max:1,label:"معتدل",arrow:"#ca8a04"},
+  {max:1.25,label:"قرب الحد",arrow:"#ea580c"},
+  {max:1.6,label:"مرتفع",arrow:"#dc2626"},
+  {max:2,label:"مرتفع جدًا",arrow:"#be123c"},
+  {max:Infinity,label:"عالٍ جدًا",arrow:"#7c3aed"}
+];
+function waveScale(v){
+  if(v==null||isNaN(v))return{level:0,label:"—",arrow:"#94a3b8",cls:"vscale-0"};
+  for(var i=0;i<WAVE_SCALE.length;i++){
+    if(v<WAVE_SCALE[i].max)return{level:i,label:WAVE_SCALE[i].label,arrow:WAVE_SCALE[i].arrow,cls:"vscale-"+i};
+  }
+  return{level:6,label:"عالٍ جدًا",arrow:"#7c3aed",cls:"vscale-6"};
 }
 function arrowSVG(color,fromDir,size){
   return '<svg class="arrow" viewBox="0 0 48 48" aria-hidden="true" style="transform:rotate('+heading(fromDir)+'deg)">'+
@@ -831,10 +886,10 @@ function renderCompare(){
   var wrap=document.getElementById("compareWrap");
   if(!state.cityData){wrap.innerHTML="";return;}
   var rows=CITIES.map(function(c,i){
-    var n=cityNow(i),st=seaState(n.waveH),ws=windScale(n.windS),gs=windScale(n.gust);
+    var n=cityNow(i),st=seaState(n.waveH),vs=waveScale(n.waveH),ws=windScale(n.windS),gs=windScale(n.gust);
     return '<tr data-i="'+i+'" class="'+(i===state.selected?"selected":"")+'">'+
       '<td>'+esc(c.name)+' <span class="state-chip '+st.cls+'">'+st.label+'</span></td>'+
-      '<td data-label="الموج" class="num'+(n.waveH>1.25?" over":"")+'">'+fmt(n.waveH,2)+' م</td>'+
+      '<td data-label="الموج" class="num"><span class="wave-pill '+vs.cls+'" title="موج '+vs.label+'">'+fmt(n.waveH,2)+' م</span></td>'+
       '<td data-label="الفترة" class="num">'+fmt(n.wavePer,1)+' ث</td>'+
       '<td data-label="اتجاه الموج">من '+dirName(n.waveDir)+'</td>'+
       '<td data-label="الريح" class="num"><span class="wind-pill '+ws.cls+'" title="ريح '+ws.label+'">'+fmt(n.windS,0)+' كم/س</span></td>'+
@@ -865,7 +920,7 @@ function renderCityList(){
   });
 }
 function renderDetail(){
-  var i=state.selected,c=CITIES[i],n=cityNow(i),st=seaState(n.waveH),ws=windScale(n.windS),gs=windScale(n.gust);
+  var i=state.selected,c=CITIES[i],n=cityNow(i),st=seaState(n.waveH),vs=waveScale(n.waveH),ws=windScale(n.windS),gs=windScale(n.gust);
   var mh=state.cityData[i].marine.hourly;
   var peak=null,peakT=null,cross=null;
   for(var j=n.idx;j<Math.min(mh.time.length,n.idx+72);j++){
@@ -877,7 +932,8 @@ function renderDetail(){
     '<h3>'+esc(c.name)+' <span class="state-chip '+st.cls+'">'+st.label+'</span></h3>'+
     '<div class="when">'+(state.hourOffset===0?"الآن تقريبًا":"التوقيت المختار")+' <span class="num">'+safeHHMM(n.time)+'</span> بتوقيت القاهرة</div>'+
     '<div class="detail-grid">'+
-      '<div class="m"><div class="lab">الموج</div><div class="val wave-c num">'+fmt(n.waveH,2)+' م</div>'+
+      '<div class="m wave-metric '+vs.cls+'"><div class="lab">الموج<span class="wave-tag">'+vs.label+'</span></div>'+
+        '<div class="val num"><span class="wave-value">'+fmt(n.waveH,2)+'</span> <small>م</small></div>'+
         '<div class="sub">من '+dirName(n.waveDir)+'<br>الفترة '+fmt(n.wavePer,1)+' ث</div></div>'+
       '<div class="m wind-metric '+ws.cls+'"><div class="lab">الريح<span class="wind-tag">'+ws.label+'</span></div>'+
         '<div class="val num"><span class="wind-value">'+fmt(n.windS,0)+'</span> <small>كم/س</small></div>'+
@@ -899,14 +955,14 @@ function compass(color,fromDir){
 function renderCards(){
   var html=CITIES.map(function(c,i){
     var d=state.cityData[i],mh=d.marine.hourly,fh=d.fc.hourly,n=cityNow(i),st=seaState(n.waveH),
-        ws=windScale(n.windS),gs=windScale(n.gust);
+        vs=waveScale(n.waveH),ws=windScale(n.windS),gs=windScale(n.gust);
     var cells="",bars="",rainSum=0,rainMax=0;
     for(var k=0;k<8;k++){
       var j=n.idx+k*3;if(j>=mh.time.length)break;
-      var r=fh.precipitation[j],cws=windScale(fh.wind_speed_10m[j]);
+      var r=fh.precipitation[j],cws=windScale(fh.wind_speed_10m[j]),cvs=waveScale(mh.wave_height[j]);
       cells+='<div class="cell"><div class="t num">'+safeHHMM(mh.time[j])+'</div>'+
-        miniArrow("#0284c7",mh.wave_direction[j])+
-        '<div class="h num">'+fmt(mh.wave_height[j],2)+'</div>'+
+        miniArrow(cvs.arrow,mh.wave_direction[j])+
+        '<div><span class="wave-pill '+cvs.cls+' num" title="موج '+cvs.label+' — '+fmt(mh.wave_height[j],2)+' م">'+fmt(mh.wave_height[j],2)+'</span></div>'+
         miniArrow(cws.arrow,fh.wind_direction_10m[j])+
         '<div><span class="wind-pill '+cws.cls+' num" title="ريح '+cws.label+'">'+fmt(fh.wind_speed_10m[j],0)+' كم/س</span></div>'+
         '<div class="r num">'+(r>0?fmt(r,1)+' مم':"")+'</div></div>';
@@ -921,17 +977,20 @@ function renderCards(){
       var hPct=rainMax>0?Math.max(4,Math.min(100,v3/rainMax*100)):4;
       bars+='<i class="'+(v3>0?"":"dry")+'" title="'+safeHHMM(fh.time[j3])+' — '+fmt(v3,1)+' مم" style="height:'+hPct+'%"></i>';
     }
-    return '<article class="card '+ws.cls+(ws.level>=4?" wind-hot":"")+(i===state.selected?" selected":"")+'" data-i="'+i+'" tabindex="0" role="button" '+
+    var hotCls=(vs.level>=4&&vs.level>=ws.level)?(vs.cls+" wave-hot")
+      :(ws.level>=4?(ws.cls+" wind-hot"):"");
+    return '<article class="card '+hotCls+(i===state.selected?" selected":"")+'" data-i="'+i+'" tabindex="0" role="button" '+
       'aria-label="'+esc(c.name)+'" aria-pressed="'+(i===state.selected)+'">'+
       '<div class="card-head"><span class="idx num">'+(i+1)+'</span><span class="city">'+esc(c.name)+'</span>'+
       '<span class="state-chip '+st.cls+'">'+st.label+'</span>'+
-      (ws.level>=4?'<span class="wind-alert">ريح '+ws.label+' <span class="num">'+fmt(n.windS,0)+' كم/س</span></span>':"")+
+      (vs.level>=4?'<span class="wave-alert '+vs.cls+'">موج '+vs.label+' <span class="num">'+fmt(n.waveH,2)+' م</span></span>':"")+
+      (ws.level>=4?'<span class="wind-alert '+ws.cls+'">ريح '+ws.label+' <span class="num">'+fmt(n.windS,0)+' كم/س</span></span>':"")+
       '<span class="time num">'+safeHHMM(n.time)+'</span></div>'+
       '<div class="now">'+
-        '<div class="metric"><div class="lab">الموج</div>'+compass("#0284c7",n.waveDir)+
-          '<div class="val wave-c num">'+fmt(n.waveH,2)+' <small>م</small></div>'+
+        '<div class="metric wave-metric '+vs.cls+'"><div class="lab">الموج<span class="wave-tag">'+vs.label+'</span></div>'+compass(vs.arrow,n.waveDir)+
+          '<div class="val num"><span class="wave-value">'+fmt(n.waveH,2)+'</span> <small>م</small></div>'+
           '<div class="sub">من '+dirName(n.waveDir)+'<br>الفترة '+fmt(n.wavePer,1)+' ثانية'+
-          (n.waveH>1.25?'<br><span style="color:#b91c1c;font-weight:700">فوق حد 1.25 م</span>':'')+'</div></div>'+
+          (n.waveH>=1.25?'<br><span style="font-weight:700">فوق حد 1.25 م</span>':'')+'</div></div>'+
         '<div class="metric wind-metric '+ws.cls+'"><div class="lab">الريح<span class="wind-tag">'+ws.label+'</span></div>'+compass(ws.arrow,n.windDir)+
           '<div class="val num"><span class="wind-value">'+fmt(n.windS,0)+'</span> <small>كم/س</small></div>'+
           '<div class="sub">من '+dirName(n.windDir)+'<br>هبّات <span class="gust-pill '+gs.cls+'">'+fmt(n.gust,0)+' كم/س</span></div></div>'+
