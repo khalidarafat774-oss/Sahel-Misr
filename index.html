@@ -330,6 +330,10 @@ table.compare tbody tr:hover{background:#f0f9ff}
 table.compare tbody tr.selected{background:#e0f2fe}
 table.compare td.over{color:var(--danger);font-weight:700}
 .copy-note{color:#047857;font-size:13px;display:none}
+.btn-pdf{background:#fff;color:#0f6f9f;box-shadow:0 3px 10px rgba(15,111,159,.12)}
+.btn-pdf:hover{background:#eef6fa}
+.btn-pdf:disabled{opacity:.6;cursor:wait}
+.btn-pdf:focus-visible{outline:2px solid var(--wave);outline-offset:2px}
 @media (max-width:760px){
   table.compare thead{display:none}
   table.compare,table.compare tbody,table.compare tr,table.compare td{display:block;width:100%}
@@ -557,7 +561,9 @@ footer .credit{margin-top:8px;color:var(--faint);font-size:12.5px;letter-spacing
         <button type="button" data-view="compare" aria-pressed="false">مقارنة المحطات</button>
       </div>
       <button class="btn" id="copyBtn" type="button">نسخ الملخص</button>
+      <button class="btn btn-pdf" id="pdfBtn" type="button" title="تنزيل مقارنة المحطات والمنحنى بنفس الشكل في ملف PDF جاهز">⬇ تحميل PDF</button>
       <span class="copy-note" id="copyNote">تم النسخ</span>
+      <span class="copy-note" id="pdfNote" aria-live="polite"></span>
     </div>
     <div class="grid" id="grid"><p class="skeleton">جاري تحميل البيانات…</p></div>
     <div id="compareWrap" style="display:none"></div>
@@ -1634,6 +1640,7 @@ function initControls(){
     });
   });
   document.getElementById("copyBtn").addEventListener("click",copySummary);
+  document.getElementById("pdfBtn").addEventListener("click",downloadPdf);
   Array.prototype.forEach.call(document.querySelectorAll("#chartModeToggle button"),function(b){
     b.addEventListener("click",function(){setChartMode(b.getAttribute("data-mode"));});
   });
@@ -1676,6 +1683,574 @@ function fallbackCopy(text,done){
   document.body.appendChild(ta);ta.select();
   try{document.execCommand("copy");done();}catch(e){}
   document.body.removeChild(ta);
+}
+
+/* ---------------- PDF download: comparison + chart, same look ----------------
+   The report is drawn on a canvas (so Arabic is shaped connected, RTL,
+   exactly as on the page) and the pages are embedded as images in a
+   ready-made A4 landscape PDF generated entirely in the browser. */
+var PDF_W=2480,PDF_H=1754,PDF_M=88;
+var PDF_FONT='"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif';
+var PDF_V_SOLID=["#6db3cf","#7cc493","#e6c94f","#eda254","#cf4a3f","#b83a4b","#7e57c2"];
+var PDF_V_ON=["#07303f","#0a2e1a","#422006","#431407","#ffffff","#ffffff","#ffffff"];
+var PDF_W_SOLID=["#6db3cf","#7cc493","#e6c94f","#eda254","#dd7a4a","#cf4a3f","#7e57c2"];
+var PDF_W_ON=["#07303f","#0a2e1a","#422006","#431407","#ffffff","#ffffff","#ffffff"];
+function pdfRR(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+function pdfFont(ctx,size,weight){ctx.font=(weight||400)+" "+size+"px "+PDF_FONT;}
+function pdfMeasure(ctx,str,size,weight){pdfFont(ctx,size,weight);return ctx.measureText(str).width;}
+function pdfText(ctx,str,x,y,size,weight,color,align,dir){
+  pdfFont(ctx,size,weight);
+  ctx.fillStyle=color;ctx.textAlign=align||"right";
+  ctx.direction=dir||"rtl";ctx.textBaseline="middle";
+  ctx.fillText(str,x,y);
+}
+function pdfIcon(ctx,kind,cx,cy,s,color){
+  ctx.save();
+  ctx.strokeStyle=color;ctx.fillStyle=color;
+  ctx.lineWidth=Math.max(2.5,s*0.11);ctx.lineCap="round";ctx.lineJoin="round";
+  if(kind==="wave"){
+    [-0.2,0.2].forEach(function(off){
+      var y=cy+off*s;
+      ctx.beginPath();ctx.moveTo(cx-s/2,y);
+      ctx.quadraticCurveTo(cx-s/4,y-s*0.24,cx,y);
+      ctx.quadraticCurveTo(cx+s/4,y+s*0.24,cx+s/2,y);
+      ctx.stroke();
+    });
+  }else if(kind==="wind"){
+    ctx.beginPath();
+    ctx.moveTo(cx-s/2,cy-s*0.28);ctx.lineTo(cx+s*0.08,cy-s*0.28);
+    ctx.quadraticCurveTo(cx+s*0.42,cy-s*0.28,cx+s*0.34,cy-s*0.52);
+    ctx.quadraticCurveTo(cx+s*0.28,cy-s*0.68,cx+s*0.1,cy-s*0.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-s/2,cy);ctx.lineTo(cx+s*0.34,cy);
+    ctx.quadraticCurveTo(cx+s*0.62,cy,cx+s*0.54,cy-s*0.26);
+    ctx.quadraticCurveTo(cx+s*0.48,cy-s*0.44,cx+s*0.3,cy-s*0.36);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-s/2,cy+s*0.3);ctx.lineTo(cx+s*0.02,cy+s*0.3);
+    ctx.quadraticCurveTo(cx+s*0.34,cy+s*0.3,cx+s*0.27,cy+s*0.52);
+    ctx.quadraticCurveTo(cx+s*0.22,cy+s*0.66,cx+s*0.05,cy+s*0.58);
+    ctx.stroke();
+  }else{ /* rain drop */
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-s*0.54);
+    ctx.quadraticCurveTo(cx+s*0.46,cy+s*0.02,cx+s*0.37,cy+s*0.26);
+    ctx.quadraticCurveTo(cx+s*0.29,cy+s*0.52,cx,cy+s*0.52);
+    ctx.quadraticCurveTo(cx-s*0.29,cy+s*0.52,cx-s*0.37,cy+s*0.26);
+    ctx.quadraticCurveTo(cx-s*0.46,cy+s*0.02,cx,cy-s*0.54);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function pdfPill(ctx,cx,cy,text,bg,fg,size,dir){
+  var w=pdfMeasure(ctx,text,size,700)+46,h=size+28;
+  ctx.fillStyle=bg;pdfRR(ctx,cx-w/2,cy-h/2,w,h,h/2);ctx.fill();
+  pdfText(ctx,text,cx,cy+1,size,700,fg,"center",dir||"ltr");
+  return w;
+}
+function pdfChip(ctx,x,y,text){ /* x = right edge; returns chip width */
+  var w=pdfMeasure(ctx,text,26,600)+54;
+  ctx.fillStyle="rgba(255,255,255,.94)";
+  pdfRR(ctx,x-w,y,w,56,28);ctx.fill();
+  ctx.strokeStyle="#d8e6ed";ctx.lineWidth=2;ctx.stroke();
+  pdfText(ctx,text,x-w/2,y+29,26,600,"#17344a","center","rtl");
+  return w;
+}
+function pdfMetaChips(ctx,y){
+  var o=cairoNowParts();
+  var when=state.hourOffset===0?"الآن":"بعد "+state.hourOffset+" ساعة";
+  if(state.cityData)when+=" — "+dayLabel(parseNaive(cityNow(state.selected).time));
+  var items=[
+    "التاريخ والوقت: "+o.year+"-"+o.month+"-"+o.day+" · "+o.hour+":"+o.minute+" بتوقيت القاهرة",
+    "المحطة المختارة: "+CITIES[state.selected].name,
+    "مصدر الموج: "+(state.source==="all"?"كل المصادر (متوسط)":sourceLabel(state.source)),
+    "التوقيت المعروض: "+when
+  ];
+  var x=PDF_W-PDF_M;
+  items.forEach(function(t){
+    var w=pdfMeasure(ctx,t,26,600)+54;
+    if(x-w<PDF_M)return;
+    pdfChip(ctx,x,y,t);
+    x-=w+16;
+  });
+}
+function pdfPageBase(ctx,subtitle,pageNo,pageCount){
+  var g=ctx.createLinearGradient(0,0,0,PDF_H);
+  g.addColorStop(0,"#fbfcfd");g.addColorStop(0.32,"#eaf1f5");g.addColorStop(1,"#eaf1f5");
+  ctx.fillStyle=g;ctx.fillRect(0,0,PDF_W,PDF_H);
+  var ag=ctx.createLinearGradient(PDF_W,0,0,0);
+  ag.addColorStop(0,"#0f6f9f");ag.addColorStop(0.55,"#178a7a");ag.addColorStop(1,"#c77414");
+  ctx.fillStyle=ag;ctx.fillRect(0,0,PDF_W,14);
+  /* title with wave mark, right aligned like the page */
+  var title="ساحل مصر";
+  var tw=pdfMeasure(ctx,title,66,700);
+  pdfText(ctx,title,PDF_W-PDF_M,102,66,700,"#17344a","right","rtl");
+  var icx=PDF_W-PDF_M-tw-52;
+  ctx.fillStyle="#0f6f9f";
+  ctx.beginPath();ctx.arc(icx,102,40,0,Math.PI*2);ctx.fill();
+  pdfIcon(ctx,"wave",icx,102,52,"#ffffff");
+  pdfText(ctx,subtitle,PDF_W-PDF_M,172,31,500,"#4d6a7e","right","rtl");
+  /* footer */
+  ctx.strokeStyle="#d8e6ed";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(PDF_M,PDF_H-148);ctx.lineTo(PDF_W-PDF_M,PDF_H-148);ctx.stroke();
+  pdfText(ctx,"بيانات استرشادية — تحذيرات الهيئة العامة للأرصاد الجوية هي المرجع الرسمي.",
+    PDF_W-PDF_M,PDF_H-108,26,500,"#4d6a7e","right","rtl");
+  pdfText(ctx,"إعداد وتطوير: مهندس محمد عادل، مهندس خالد عرفات © 2026",
+    PDF_W-PDF_M,PDF_H-62,27,700,"#17344a","right","rtl");
+  pdfText(ctx,"المصادر: Egypt-COFS-Monitor · Open-Meteo Marine",
+    PDF_M,PDF_H-108,24,500,"#7490a3","left","rtl");
+  pdfText(ctx,"صفحة "+pageNo+" من "+pageCount,
+    PDF_M,PDF_H-62,24,600,"#7490a3","left","rtl");
+}
+function pdfScaleKey(ctx,x,y,w,kind){
+  var isWave=kind==="wave";
+  ctx.fillStyle=isWave?"#eef6fa":"#fdf3e7";
+  pdfRR(ctx,x,y,w,158,26);ctx.fill();
+  ctx.strokeStyle=isWave?"#b9d9e8":"#f0d3ae";ctx.lineWidth=2;ctx.stroke();
+  var right=x+w-24,cy=y+40;
+  ctx.fillStyle=isWave?"#0f6f9f":"#c77414";
+  ctx.beginPath();ctx.arc(right-24,cy,24,0,Math.PI*2);ctx.fill();
+  pdfIcon(ctx,kind,right-24,cy,32,"#ffffff");
+  var title=isWave?"الموج":"الريح";
+  pdfText(ctx,title,right-62,cy,32,700,isWave?"#0c4a63":"#7c2d12","right","rtl");
+  var unit=isWave?"بالمتر (م)":"كم/ساعة";
+  var ux=right-62-pdfMeasure(ctx,title,32,700)-18;
+  var uw=pdfMeasure(ctx,unit,23,700)+34;
+  ctx.fillStyle="#ffffff";pdfRR(ctx,ux-uw,cy-21,uw,42,21);ctx.fill();
+  ctx.strokeStyle=isWave?"#b9d9e8":"#f0d3ae";ctx.stroke();
+  pdfText(ctx,unit,ux-uw/2,cy+1,23,700,isWave?"#0c4a63":"#7c2d12","center","rtl");
+  pdfText(ctx,isWave?"ارتفاع الموج":"سرعة الريح",ux-uw-18,cy,24,500,"#4d6a7e","right","rtl");
+  var segs=isWave
+    ?[{t:"هادئ",r:"<0.75",c:PDF_V_SOLID[1],fg:PDF_V_ON[1],f:1.25},
+      {t:"متوسط",r:"0.75–1.25",c:PDF_V_SOLID[3],fg:PDF_V_ON[3],f:1.15},
+      {t:"عالي",r:"1.25+",c:PDF_V_SOLID[4],fg:PDF_V_ON[4],f:1}]
+    :[{t:"هادئة",r:"<10",c:PDF_W_SOLID[0],fg:PDF_W_ON[0],f:1},
+      {t:"خفيفة",r:"10–19",c:PDF_W_SOLID[1],fg:PDF_W_ON[1],f:1},
+      {t:"معتدلة",r:"20–29",c:PDF_W_SOLID[2],fg:PDF_W_ON[2],f:1},
+      {t:"نشطة",r:"30–39",c:PDF_W_SOLID[3],fg:PDF_W_ON[3],f:1},
+      {t:"قوية",r:"40–49",c:PDF_W_SOLID[4],fg:PDF_W_ON[4],f:1},
+      {t:"قوية جدًا",r:"50–59",c:PDF_W_SOLID[5],fg:PDF_W_ON[5],f:1.25},
+      {t:"عاصفة",r:"60+",c:PDF_W_SOLID[6],fg:PDF_W_ON[6],f:1}];
+  var sx=x+20,sw=w-40,sy=y+76,sh=64;
+  var totalF=segs.reduce(function(a,s){return a+s.f;},0);
+  ctx.save();
+  pdfRR(ctx,sx,sy,sw,sh,14);ctx.clip();
+  var cx=sx+sw; /* first segment at the right, RTL like the page key */
+  segs.forEach(function(s){
+    var segW=sw*s.f/totalF;
+    ctx.fillStyle=s.c;ctx.fillRect(cx-segW,sy,segW+1,sh);
+    pdfText(ctx,s.t,cx-segW/2,sy+21,25,700,s.fg,"center","rtl");
+    pdfText(ctx,s.r,cx-segW/2,sy+47,21,600,s.fg,"center","ltr");
+    cx-=segW;
+  });
+  ctx.restore();
+  ctx.strokeStyle="rgba(23,52,74,.18)";ctx.lineWidth=2;
+  pdfRR(ctx,sx,sy,sw,sh,14);ctx.stroke();
+}
+function pdfComparePage(pageCount){
+  var canvas=document.createElement("canvas");
+  canvas.width=PDF_W;canvas.height=PDF_H;
+  var ctx=canvas.getContext("2d");
+  pdfPageBase(ctx,"مقارنة المحطات — حالة البحر على الساحل الشمالي المصري",1,pageCount);
+  pdfMetaChips(ctx,206);
+  var cols=[
+    {key:"station",label:"المحطة",w:330},
+    {key:"state",label:"الحالة",w:170},
+    {key:"wave",label:"الموج (م)",w:230,icon:"wave",color:"#0f6f9f"},
+    {key:"period",label:"الفترة",w:150},
+    {key:"waveDir",label:"اتجاه الموج",w:300},
+    {key:"wind",label:"الريح (كم/س)",w:240,icon:"wind",color:"#c77414"},
+    {key:"gust",label:"الهبّات",w:240},
+    {key:"windDir",label:"اتجاه الريح",w:300},
+    {key:"rain",label:"المطر (مم)",w:170,icon:"rain",color:"#3b82c4"},
+    {key:"rainProb",label:"احتمال المطر",w:174}
+  ];
+  var tx=PDF_M,ty=296,tw=PDF_W-2*PDF_M,headH=78,rowH=84;
+  var th=headH+rowH*CITIES.length;
+  ctx.save();
+  ctx.shadowColor="rgba(23,52,74,.10)";ctx.shadowBlur=26;ctx.shadowOffsetY=8;
+  ctx.fillStyle="#ffffff";pdfRR(ctx,tx,ty,tw,th,26);ctx.fill();
+  ctx.restore();
+  ctx.save();
+  pdfRR(ctx,tx,ty,tw,th,26);ctx.clip();
+  ctx.fillStyle="#eef6fa";ctx.fillRect(tx,ty,tw,headH);
+  /* column x ranges, first column at the right (RTL) */
+  var ranges=[],cx=tx+tw;
+  cols.forEach(function(c){cx-=c.w;ranges.push({x:cx,w:c.w,cx:cx+c.w/2});});
+  CITIES.forEach(function(city,i){
+    var ry=ty+headH+i*rowH;
+    if(i===state.selected){ctx.fillStyle="#e0f2fe";ctx.fillRect(tx,ry,tw,rowH);}
+    else if(i%2===1){ctx.fillStyle="#f7fbfd";ctx.fillRect(tx,ry,tw,rowH);}
+    ctx.strokeStyle="#d8e6ed";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(tx,ry);ctx.lineTo(tx+tw,ry);ctx.stroke();
+  });
+  ctx.strokeStyle="#e3eef4";ctx.lineWidth=1.5;
+  ranges.forEach(function(r){
+    ctx.beginPath();ctx.moveTo(r.x,ty);ctx.lineTo(r.x,ty+th);ctx.stroke();
+  });
+  /* header labels */
+  cols.forEach(function(c,j){
+    var r=ranges[j],cy=ty+headH/2;
+    if(c.icon){
+      var labelW=pdfMeasure(ctx,c.label,27,700);
+      var total=34+10+labelW;
+      pdfIcon(ctx,c.icon,r.cx+total/2-17,cy,34,c.color);
+      pdfText(ctx,c.label,r.cx+total/2-44,cy,27,700,"#4d6a7e","right","rtl");
+    }else{
+      pdfText(ctx,c.label,r.cx,cy,27,700,"#4d6a7e","center","rtl");
+    }
+  });
+  /* rows: same values as the on-page comparison table */
+  CITIES.forEach(function(city,i){
+    var cy=ty+headH+i*rowH+rowH/2;
+    var n=state.cityData?cityNow(i):null;
+    var waveH=n?n.waveH:stationSourceValue(i);
+    var st=seaState(waveH),vs=waveScale(waveH);
+    var ws=windScale(n?n.windS:null),gs=windScale(n?n.gust:null);
+    /* station: index circle + name, right aligned */
+    var sr=ranges[0],right=sr.x+sr.w-22;
+    ctx.fillStyle=i===state.selected?"#0f6f9f":"#e0f2fe";
+    ctx.beginPath();ctx.arc(right-21,cy,21,0,Math.PI*2);ctx.fill();
+    pdfText(ctx,String(i+1),right-21,cy+1,23,700,i===state.selected?"#ffffff":"#075985","center","ltr");
+    pdfText(ctx,city.name,right-56,cy,30,i===state.selected?700:600,"#17344a","right","rtl");
+    /* state chip */
+    var chipBg=st.cls==="state-calm"?"#e6f4f1":(st.cls==="state-mod"?"#fbf3d9":"#fbeae8");
+    var chipFg=st.cls==="state-calm"?"#0f766e":(st.cls==="state-mod"?"#9a6206":"#b42318");
+    var chipW=pdfMeasure(ctx,st.label,25,700)+40;
+    ctx.fillStyle=chipBg;
+    pdfRR(ctx,ranges[1].cx-chipW/2,cy-24,chipW,48,24);ctx.fill();
+    ctx.strokeStyle=chipFg;ctx.lineWidth=1.5;ctx.stroke();
+    pdfText(ctx,st.label,ranges[1].cx,cy+1,25,700,chipFg,"center","rtl");
+    pdfPill(ctx,ranges[2].cx,cy,fmt(waveH,2)+" م",PDF_V_SOLID[vs.level],PDF_V_ON[vs.level],28);
+    pdfText(ctx,n?fmt(n.wavePer,1)+" ث":"—",ranges[3].cx,cy,27,500,"#17344a","center","ltr");
+    pdfText(ctx,n?"من "+dirName(n.waveDir):"—",ranges[4].cx,cy,27,500,"#17344a","center","rtl");
+    if(n)pdfPill(ctx,ranges[5].cx,cy,fmt(n.windS,0)+" كم/س",PDF_W_SOLID[ws.level],PDF_W_ON[ws.level],28);
+    else pdfText(ctx,"—",ranges[5].cx,cy,27,500,"#17344a","center","ltr");
+    if(n)pdfPill(ctx,ranges[6].cx,cy,fmt(n.gust,0)+" كم/س",PDF_W_SOLID[gs.level],PDF_W_ON[gs.level],28);
+    else pdfText(ctx,"—",ranges[6].cx,cy,27,500,"#17344a","center","ltr");
+    pdfText(ctx,n?"من "+dirName(n.windDir):"—",ranges[7].cx,cy,27,500,"#17344a","center","rtl");
+    pdfText(ctx,n?fmt(n.rain,1)+" مم":"—",ranges[8].cx,cy,27,600,"#2563eb","center","ltr");
+    pdfText(ctx,n?fmt(n.rainProb,0)+"٪":"—",ranges[9].cx,cy,27,500,"#17344a","center","ltr");
+  });
+  ctx.restore();
+  ctx.strokeStyle="#d8e6ed";ctx.lineWidth=2;
+  pdfRR(ctx,tx,ty,tw,th,26);ctx.stroke();
+  /* colour keys, wave on the right and wind on the left like the page */
+  var ky=ty+th+30;
+  pdfScaleKey(ctx,PDF_W-PDF_M-900,ky,900,"wave");
+  pdfScaleKey(ctx,PDF_M,ky,PDF_W-2*PDF_M-900-24,"wind");
+  return canvas;
+}
+function pdfChartData(){
+  var i=state.selected;
+  var now0=cairoNowMs(),win0=now0-6*3600000,win1=now0+72*3600000;
+  var series=[];
+  if(state.chartMode==="one"){
+    series=allSourceSeries(i)
+      .filter(function(s){return state.source==="all"||s.key===state.source;})
+      .map(function(s){
+        return{key:s.key,label:s.label,color:s.color,pts:s.pts,
+          dash:s.key==="om",width:state.source==="all"?4.5:5.5,fill:state.source!=="all"};
+      });
+  }else{
+    CITIES.forEach(function(c,j){
+      var pts=state.source==="all"?meanSeries(j,win0,win1):sourceSeries(state.source,j);
+      if(!pts||!pts.length)return;
+      var color=state.source==="all"?STATION_COLORS[j]
+        :(j===i?sourceColor(state.source)
+               :shade(sourceColor(state.source),0.55-(j/(CITIES.length-1))*0.8));
+      series.push({key:"station-"+j,label:(j+1)+" "+c.name,color:color,pts:pts,
+        dash:false,width:j===i?6:3.5,opacity:j===i?1:.78,fill:j===i});
+    });
+  }
+  var windSeries=[];
+  if(state.showWind){
+    if(state.chartMode==="one"){
+      if(state.source==="all")windSeries=allWindSeries(i);
+      else{
+        var wp=windSeriesFor(state.source,i);
+        if(wp)windSeries=[{label:"ريح "+sourceLabel(state.source),
+          color:sourceColor(state.source),pts:wp,wind:true}];
+      }
+    }else{
+      var wp2=state.source==="all"?meanWindSeries(i,win0,win1):windSeriesFor(state.source,i);
+      if(wp2)windSeries=[{label:"ريح "+CITIES[i].name+
+        (state.source==="all"?" (متوسط المصادر)":" ("+sourceLabel(state.source)+")"),
+        color:WIND_COLOR,pts:wp2,wind:true}];
+    }
+    windSeries=windSeries.filter(function(x){
+      return x.pts.some(function(q){return q.t>=win0&&q.t<=win1;});});
+  }
+  return{series:series,windSeries:windSeries};
+}
+function pdfSmoothLine(ctx,pts){
+  if(pts.length<2)return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x,pts[0].y);
+  for(var k=0;k<pts.length-1;k++){
+    var p0=pts[Math.max(0,k-1)],p1=pts[k],p2=pts[k+1],p3=pts[Math.min(pts.length-1,k+2)];
+    ctx.bezierCurveTo(
+      p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,
+      p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,
+      p2.x,p2.y);
+  }
+}
+function pdfChartPage(data,pageCount){
+  var canvas=document.createElement("canvas");
+  canvas.width=PDF_W;canvas.height=PDF_H;
+  var ctx=canvas.getContext("2d");
+  var city=CITIES[state.selected];
+  var srcName=state.source==="all"
+    ?(state.chartMode==="all"?"متوسط كل المصادر":"كل المصادر")
+    :sourceLabel(state.source);
+  pdfPageBase(ctx,"منحنى ارتفاع الموج بالمتر — "+
+    (state.chartMode==="one"?city.name:"كل المحطات")+" · "+srcName+
+    (data.windSeries.length?" · مع الريح (كم/س)":""),2,pageCount);
+  pdfMetaChips(ctx,206);
+  /* legend chips, RTL with wrapping */
+  var items=data.series.map(function(s){
+    return{label:s.label,color:s.color,dash:s.dash};});
+  data.windSeries.forEach(function(x){
+    items.push({label:x.label+" كم/س",color:x.color,dash:true});});
+  items.push({label:"حد الموج 1.25 م",color:"#dc2626",dash:true});
+  var lx=PDF_W-PDF_M,ly=292,legendRows=1;
+  items.forEach(function(it){
+    var w=pdfMeasure(ctx,it.label,25,600)+104;
+    if(lx-w<PDF_M){lx=PDF_W-PDF_M;ly+=62;legendRows++;}
+    ctx.fillStyle="rgba(255,255,255,.95)";
+    pdfRR(ctx,lx-w,ly,w,52,26);ctx.fill();
+    ctx.strokeStyle="#d8e6ed";ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=it.color;ctx.lineWidth=6;ctx.lineCap="round";
+    ctx.setLineDash(it.dash?[10,8]:[]);
+    ctx.beginPath();ctx.moveTo(lx-30,ly+26);ctx.lineTo(lx-74,ly+26);ctx.stroke();
+    ctx.setLineDash([]);
+    pdfText(ctx,it.label,lx-88,ly+27,25,600,"#17344a","right","rtl");
+    lx-=w+14;
+  });
+  /* chart card */
+  var cardX=PDF_M,cardY=ly+76,cardW=PDF_W-2*PDF_M;
+  var cardH=PDF_H-190-cardY;
+  ctx.save();
+  ctx.shadowColor="rgba(23,52,74,.10)";ctx.shadowBlur=26;ctx.shadowOffsetY=8;
+  ctx.fillStyle="#ffffff";pdfRR(ctx,cardX,cardY,cardW,cardH,26);ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle="#d8e6ed";ctx.lineWidth=2;
+  pdfRR(ctx,cardX,cardY,cardW,cardH,26);ctx.stroke();
+  var now=cairoNowMs(),t0=now-6*3600000,t1=now+72*3600000;
+  var padL=140,padR=data.windSeries.length?150:70,padT=92,padB=118;
+  var plotX=cardX+padL,plotY=cardY+padT;
+  var plotW=cardW-padL-padR,plotH=cardH-padT-padB;
+  var rawMax=1.5;
+  data.series.forEach(function(s){s.pts.forEach(function(p){
+    if(p.t>=t0&&p.t<=t1&&p.v>rawMax)rawMax=p.v;});});
+  var step=[0.25,0.5,1,1.5,2,2.5,5].filter(function(c){
+    return Math.ceil(rawMax*1.08/c)<=6;})[0]||5;
+  var vmax=Math.max(1.5,Math.ceil(rawMax*1.08/step)*step);
+  var tickDec=step<0.5?2:(step%1?1:0);
+  function X(t){return plotX+(t-t0)/(t1-t0)*plotW;}
+  function Y(v){return plotY+(1-v/vmax)*plotH;}
+  var rawWind=20;
+  data.windSeries.forEach(function(x){x.pts.forEach(function(q){
+    if(q.t>=t0&&q.t<=t1&&q.v>rawWind)rawWind=q.v;});});
+  var wstep=[5,10,20,25,50].filter(function(c){
+    return Math.ceil(rawWind*1.1/c)<=6;})[0]||50;
+  var wmax=Math.ceil(rawWind*1.1/wstep)*wstep;
+  function Yw(v){return plotY+(1-v/wmax)*plotH;}
+  var accent=sourceColor(state.source);
+  var bg=ctx.createLinearGradient(0,plotY,0,plotY+plotH);
+  bg.addColorStop(0,hexToRgba(accent,state.source==="all"?0.06:0.14));
+  bg.addColorStop(1,hexToRgba(accent,0));
+  ctx.fillStyle=bg;pdfRR(ctx,plotX,plotY,plotW,plotH,18);ctx.fill();
+  ctx.strokeStyle="#c9dfea";ctx.lineWidth=2;
+  pdfRR(ctx,plotX,plotY,plotW,plotH,18);ctx.stroke();
+  for(var gv=0;gv<=vmax+step/100;gv+=step){
+    var gy=Y(gv);
+    ctx.strokeStyle=gv===0?"#b9d4e4":"#dcebf3";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(plotX,gy);ctx.lineTo(plotX+plotW,gy);ctx.stroke();
+    pdfText(ctx,gv.toFixed(tickDec),plotX-18,gy,25,600,"#40637a","right","ltr");
+  }
+  pdfIcon(ctx,"wave",plotX+6,cardY+44,36,"#0f6f9f");
+  pdfText(ctx,"الموج (م)",plotX+34,cardY+45,27,700,"#0277bd","left","rtl");
+  if(data.windSeries.length){
+    for(var wv=0;wv<=wmax+wstep/100;wv+=wstep){
+      pdfText(ctx,String(Math.round(wv)),plotX+plotW+18,Yw(wv),25,600,"#b45309","left","ltr");
+    }
+    pdfText(ctx,"الريح (كم/س)",plotX+plotW+52,cardY+45,27,700,"#b45309","right","rtl");
+    pdfIcon(ctx,"wind",plotX+plotW+88,cardY+44,36,"#c77414");
+  }
+  var d0=new Date(t0);d0.setUTCHours(0,0,0,0);
+  for(var dt=d0.getTime();dt<=t1;dt+=86400000){
+    if(dt>t0){
+      ctx.strokeStyle="#e2eef4";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(X(dt),plotY);ctx.lineTo(X(dt),plotY+plotH);ctx.stroke();
+    }
+    var mid=dt+43200000;
+    if(mid>t0&&mid<t1){
+      pdfText(ctx,dayLabel(mid).split(" ")[0],X(mid),plotY+plotH+38,27,600,"#47687c","center","rtl");
+    }
+  }
+  for(var ht=Math.ceil(t0/43200000)*43200000;ht<=t1;ht+=43200000){
+    ctx.strokeStyle="#e7f1f7";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(X(ht),plotY);ctx.lineTo(X(ht),plotY+plotH);ctx.stroke();
+    pdfText(ctx,hhmm(ht),X(ht),plotY+plotH+78,24,500,"#67849a","center","ltr");
+  }
+  ctx.save();
+  pdfRR(ctx,plotX,plotY,plotW,plotH,18);ctx.clip();
+  /* 1.25 m threshold */
+  ctx.strokeStyle="#dc2626";ctx.lineWidth=3;ctx.setLineDash([14,10]);
+  ctx.beginPath();ctx.moveTo(plotX,Y(1.25));ctx.lineTo(plotX+plotW,Y(1.25));ctx.stroke();
+  ctx.setLineDash([]);
+  pdfText(ctx,"1.25 م",plotX+plotW-18,Y(1.25)-26,27,700,"#b91c1c","right","ltr");
+  /* now + selected time */
+  ctx.strokeStyle="rgba(14,46,68,.45)";ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(X(now),plotY);ctx.lineTo(X(now),plotY+plotH);ctx.stroke();
+  pdfText(ctx,"الآن",X(now)+14,plotY+30,26,700,"#0e2e44","left","rtl");
+  if(state.hourOffset>0){
+    var selT=now+state.hourOffset*3600000;
+    ctx.strokeStyle="#dd7e08";ctx.lineWidth=3;ctx.setLineDash([9,8]);
+    ctx.beginPath();ctx.moveTo(X(selT),plotY);ctx.lineTo(X(selT),plotY+plotH);ctx.stroke();
+    ctx.setLineDash([]);
+    var selRight=X(selT)>plotX+plotW-320;
+    pdfText(ctx,"التوقيت المختار",X(selT)+(selRight?-14:14),plotY+66,26,700,"#b45309",
+      selRight?"right":"left","rtl");
+  }
+  data.series.forEach(function(s){
+    var pts=s.pts.filter(function(p){return p.t>=t0-3600000&&p.t<=t1+3600000;})
+      .map(function(p){return{x:X(p.t),y:Y(p.v)};});
+    if(pts.length<2)return;
+    if(s.fill){
+      pdfSmoothLine(ctx,pts);
+      ctx.lineTo(pts[pts.length-1].x,plotY+plotH);
+      ctx.lineTo(pts[0].x,plotY+plotH);
+      ctx.closePath();
+      ctx.globalAlpha=0.10;ctx.fillStyle=s.color;ctx.fill();ctx.globalAlpha=1;
+    }
+    pdfSmoothLine(ctx,pts);
+    ctx.strokeStyle=s.color;ctx.lineWidth=s.width||4.5;
+    ctx.lineJoin="round";ctx.lineCap="round";
+    ctx.globalAlpha=s.opacity==null?1:s.opacity;
+    ctx.setLineDash(s.dash?[14,11]:[]);
+    ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+  });
+  data.windSeries.forEach(function(x){
+    var pts=x.pts.filter(function(q){return q.t>=t0-3600000&&q.t<=t1+3600000;})
+      .map(function(q){return{x:X(q.t),y:Yw(q.v)};});
+    if(pts.length<2)return;
+    pdfSmoothLine(ctx,pts);
+    ctx.strokeStyle=x.color;ctx.lineWidth=4.5;
+    ctx.lineJoin="round";ctx.lineCap="round";ctx.globalAlpha=0.92;
+    ctx.setLineDash([14,11]);ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+  });
+  ctx.restore();
+  return canvas;
+}
+function pdfCanvasJpeg(canvas){
+  var b64=canvas.toDataURL("image/jpeg",0.92).split(",")[1];
+  var bin=atob(b64),arr=new Uint8Array(bin.length);
+  for(var k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);
+  return arr;
+}
+function pdfBuild(pages){ /* pages: [{jpeg,w,h}] -> A4 landscape PDF bytes */
+  var enc=new TextEncoder();
+  var chunks=[],len=0,offsets={};
+  function push(data){
+    var b=typeof data==="string"?enc.encode(data):data;
+    chunks.push(b);len+=b.length;
+  }
+  function obj(n,body){
+    offsets[n]=len;
+    push(n+" 0 obj\n");push(body);push("\nendobj\n");
+  }
+  push("%PDF-1.4\n");
+  push(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  var kids=pages.map(function(pg,i){return (3+i*3)+" 0 R";}).join(" ");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>");
+  pages.forEach(function(pg,i){
+    var pageN=3+i*3,contN=pageN+1,imgN=pageN+2;
+    obj(pageN,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] "+
+      "/Resources << /XObject << /Im0 "+imgN+" 0 R >> >> /Contents "+contN+" 0 R >>");
+    var content="q 841.89 0 0 595.28 0 0 cm /Im0 Do Q";
+    obj(contN,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+    offsets[imgN]=len;
+    push(imgN+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+pg.w+
+      " /Height "+pg.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 "+
+      "/Filter /DCTDecode /Length "+pg.jpeg.length+" >>\nstream\n");
+    push(pg.jpeg);
+    push("\nendstream\nendobj\n");
+  });
+  var infoN=3+pages.length*3;
+  obj(infoN,"<< /Title (Sahel Misr) /Producer (Sahel Misr) >>");
+  var xref=len,count=infoN+1;
+  var x="xref\n0 "+count+"\n0000000000 65535 f \n";
+  for(var n=1;n<count;n++)x+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
+  x+="trailer\n<< /Size "+count+" /Root 1 0 R /Info "+infoN+" 0 R >>\n"+
+     "startxref\n"+xref+"\n%%EOF";
+  push(x);
+  var out=new Uint8Array(len),pos=0;
+  chunks.forEach(function(c){out.set(c,pos);pos+=c.length;});
+  return out;
+}
+function downloadPdf(){
+  var btn=document.getElementById("pdfBtn");
+  var note=document.getElementById("pdfNote");
+  function showNote(text,isError){
+    note.textContent=text;
+    note.style.color=isError?"#b42318":"#047857";
+    note.style.display="inline";
+    setTimeout(function(){note.style.display="none";},3600);
+  }
+  if(!state.cityData&&!allSourceSeries(state.selected).length){
+    showNote("البيانات غير متاحة بعد — انتظر اكتمال التحميل ثم حاول مجددًا",true);
+    return;
+  }
+  var original=btn.textContent;
+  btn.disabled=true;
+  btn.textContent="جاري تجهيز PDF…";
+  var fontsReady=Promise.resolve();
+  if(document.fonts&&document.fonts.load){
+    fontsReady=Promise.all([
+      document.fonts.load('400 30px "IBM Plex Sans Arabic"'),
+      document.fonts.load('600 30px "IBM Plex Sans Arabic"'),
+      document.fonts.load('700 30px "IBM Plex Sans Arabic"')
+    ]).catch(function(){});
+  }
+  fontsReady.then(function(){
+    try{
+      var chart=pdfChartData();
+      var pageCount=chart.series.length?2:1;
+      var pages=[{jpeg:pdfCanvasJpeg(pdfComparePage(pageCount)),w:PDF_W,h:PDF_H}];
+      if(chart.series.length){
+        pages.push({jpeg:pdfCanvasJpeg(pdfChartPage(chart,pageCount)),w:PDF_W,h:PDF_H});
+      }
+      var blob=new Blob([pdfBuild(pages)],{type:"application/pdf"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url;
+      a.download="Sahel-Misr_"+cairoTodayStr()+".pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      showNote("تم تنزيل ملف PDF",false);
+    }catch(e){
+      showNote("تعذر تجهيز ملف PDF — حاول مجددًا",true);
+    }
+    btn.disabled=false;
+    btn.textContent=original;
+  });
 }
 
 /* ---------------- Excel download (same format as COFS_Latest.xlsx) ---------------- */
