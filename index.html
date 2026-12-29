@@ -93,7 +93,7 @@ aside.panel{background:var(--panel);border:1px solid var(--line);box-shadow:0 6p
 .state-calm{color:#0f766e;border-color:rgba(23,138,122,.4);background:rgba(23,138,122,.08)}
 .state-mod{color:#9a6206;border-color:rgba(199,116,20,.45);background:rgba(227,195,74,.14)}
 .state-high{color:#b42318;border-color:rgba(198,61,52,.45);background:rgba(198,61,52,.08)}
-.state-vhigh{color:#b42318;border-color:rgba(198,61,52,.45);background:rgba(198,61,52,.08)}
+.state-vhigh{color:#5b21b6;border-color:rgba(126,87,194,.5);background:rgba(126,87,194,.1)}
 
 /* ---------- map ---------- */
 .map-card{--map-accent:#0277bd;position:relative;background:#dceef7;border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;box-shadow:0 12px 30px rgba(14,46,68,.14)}
@@ -119,9 +119,9 @@ aside.panel{background:var(--panel);border:1px solid var(--line);box-shadow:0 6p
 .pin .pin-idx{background:rgba(255,255,255,.28);color:#fff;border-radius:999px;min-width:19px;height:19px;
   display:grid;place-items:center;font-size:11px;padding:0 4px}
 .pin .pin-name{direction:rtl;font-size:12.5px}
-.pin--calm{background:#178a7a} .pin--mod{background:#dd8438}
-.pin--high{background:#f59e0b;color:#451a03} .pin--high .pin-idx{background:rgba(69,26,3,.22);color:#451a03}
-.pin--vhigh{background:#cf4a3f}
+.pin--calm{background:#3f9e63} .pin--mod{background:#dd8438}
+.pin--high{background:#cf4a3f}
+.pin--vhigh{background:#7e57c2}
 .pin--on{border-color:#fff;outline:3px solid var(--map-accent,#0284c7);box-shadow:0 0 0 5px rgba(255,255,255,.55),0 8px 20px rgba(14,46,68,.4);z-index:3;font-size:13px;padding:3px 11px 3px 4px}
 .panel-source{color:var(--faint);font-size:12.5px;margin:-4px 0 11px;line-height:1.7}
 .panel-source b{color:var(--wave);font-weight:600}
@@ -194,14 +194,12 @@ td .wind-pill{display:inline-block;min-width:64px;padding:1px 9px;border-radius:
   background:var(--w-solid);color:var(--w-on);font-weight:700}
 .detail-grid .m.wind-metric{background:var(--w-bg);border:1px solid var(--w-solid)}
 .detail-grid .m.wind-metric .lab,.detail-grid .m.wind-metric .sub{color:var(--w-fg)}
-/* wave height scale (m): calm blue -> green -> yellow -> orange -> red -> purple (2 m+) */
-.vscale-0{--v-bg:#e9f4f8;--v-solid:#6db3cf;--v-fg:#0c4a63;--v-on:#07303f}
-.vscale-1{--v-bg:#e8f4ec;--v-solid:#7cc493;--v-fg:#14532d;--v-on:#0a2e1a}
-.vscale-2{--v-bg:#fdf6d8;--v-solid:#e6c94f;--v-fg:#713f12;--v-on:#422006}
-.vscale-3{--v-bg:#fdeeda;--v-solid:#eda254;--v-fg:#7c2d12;--v-on:#431407}
-.vscale-4{--v-bg:#fbe9e7;--v-solid:#cf4a3f;--v-fg:#7f1d1d;--v-on:#ffffff}
-.vscale-5{--v-bg:#f9e3e6;--v-solid:#b83a4b;--v-fg:#881337;--v-on:#ffffff}
-.vscale-6{--v-bg:#efeaf8;--v-solid:#7e57c2;--v-fg:#4c1d95;--v-on:#ffffff}
+/* wave height scale (m), four bands: هادئ <0.75 green -> متوسط 0.75-1.5
+   orange -> عالي 1.5-2.25 red -> عالي جدًا >2.25 purple */
+.vscale-0{--v-bg:#e8f4ec;--v-solid:#7cc493;--v-fg:#14532d;--v-on:#0a2e1a}
+.vscale-1{--v-bg:#fdeeda;--v-solid:#eda254;--v-fg:#7c2d12;--v-on:#431407}
+.vscale-2{--v-bg:#fbe9e7;--v-solid:#cf4a3f;--v-fg:#7f1d1d;--v-on:#ffffff}
+.vscale-3{--v-bg:#efeaf8;--v-solid:#7e57c2;--v-fg:#4c1d95;--v-on:#ffffff}
 .metric.wave-metric{background:var(--v-bg);border:1px solid var(--v-solid);transition:background .3s ease,border-color .3s ease}
 .metric.wave-metric .lab{color:var(--v-fg)}
 .metric.wave-metric .sub{color:var(--v-fg)}
@@ -248,9 +246,8 @@ td .wave-pill{display:inline-block;min-width:64px;padding:1px 9px;border-radius:
 .scale-key .sk-seg.wscale-0,.scale-key .sk-seg.wscale-1,.scale-key .sk-seg.wscale-2,
 .scale-key .sk-seg.wscale-3,.scale-key .sk-seg.wscale-4,.scale-key .sk-seg.wscale-5,
 .scale-key .sk-seg.wscale-6{background:var(--w-solid);color:var(--w-on)}
-.scale-key .sk-seg.vscale-0,.scale-key .sk-seg.vscale-1,.scale-key .sk-seg.vscale-2,
-.scale-key .sk-seg.vscale-3,.scale-key .sk-seg.vscale-4,.scale-key .sk-seg.vscale-5,
-.scale-key .sk-seg.vscale-6{background:var(--v-solid);color:var(--v-on)}
+.scale-key .sk-seg.vscale-0,.scale-key .sk-seg.vscale-1,
+.scale-key .sk-seg.vscale-2,.scale-key .sk-seg.vscale-3{background:var(--v-solid);color:var(--v-on)}
 @media (max-width:560px){.scale-key,.scale-key.sk-wind{flex-basis:100%;max-width:none}
   .scale-key.sk-wind .sk-seg b{font-size:10.5px}
   .scale-key .sk-seg .num{font-size:10px}}
@@ -522,7 +519,7 @@ footer .credit{margin-top:8px;color:var(--faint);font-size:12.5px;letter-spacing
       </div>
     </div>
     <div class="scale-keys">
-      <div class="scale-key sk-wave" role="img" aria-label="مفتاح ألوان الموج بالمتر: هادئ أقل من 0.75، متوسط من 0.75 إلى 1.25، عالي من 1.25">
+      <div class="scale-key sk-wave" role="img" aria-label="مفتاح ألوان الموج بالمتر: هادئ أقل من 0.75، متوسط من 0.75 إلى 1.5، عالي من 1.5 إلى 2.25، عالي جدًا أكثر من 2.25">
         <div class="sk-head">
           <span class="sk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.5c2.5 0 2.5 2.6 5 2.6s2.5-2.6 5-2.6 2.5 2.6 5 2.6 2.5-2.6 5-2.6"/><path d="M2 15c2.5 0 2.5 2.6 5 2.6s2.5-2.6 5-2.6 2.5 2.6 5 2.6 2.5-2.6 5-2.6"/></svg></span>
           <span class="sk-title">الموج</span>
@@ -530,7 +527,7 @@ footer .credit{margin-top:8px;color:var(--faint);font-size:12.5px;letter-spacing
           <span class="sk-sub">ارتفاع الموج</span>
         </div>
         <div class="sk-scale" aria-hidden="true">
-          <span class="sk-seg vscale-1" style="flex:1.25"><b>هادئ</b><span class="num">&lt;0.75</span></span><span class="sk-seg vscale-3" style="flex:1.15"><b>متوسط</b><span class="num">0.75–1.25</span></span><span class="sk-seg vscale-4"><b>عالي</b><span class="num">1.25+</span></span>
+          <span class="sk-seg vscale-0"><b>هادئ</b><span class="num">&lt;0.75</span></span><span class="sk-seg vscale-1"><b>متوسط</b><span class="num">0.75–1.5</span></span><span class="sk-seg vscale-2"><b>عالي</b><span class="num">1.5–2.25</span></span><span class="sk-seg vscale-3" style="flex:1.15"><b>عالي جدًا</b><span class="num">&gt;2.25</span></span>
         </div>
       </div>
       <div class="scale-key sk-wind" role="img" aria-label="مفتاح ألوان الريح بالكيلومتر في الساعة: هادئة أقل من 10، خفيفة 10 إلى 19، معتدلة 20 إلى 29، نشطة 30 إلى 39، قوية 40 إلى 49، قوية جدًا 50 إلى 59، عاصفة من 60">
@@ -681,8 +678,9 @@ function safeHHMM(t){var m=/^\d{4}-\d{2}-\d{2}[T ]([0-2]\d:[0-5]\d)/.exec(String
 function seaState(h){
   if(h==null||isNaN(h))return{label:"—",cls:"state-mod"};
   if(h<0.75)return{label:"هادئ",cls:"state-calm"};
-  if(h<1.25)return{label:"متوسط",cls:"state-mod"};
-  return{label:"عالي",cls:"state-vhigh"};
+  if(h<1.5)return{label:"متوسط",cls:"state-mod"};
+  if(h<=2.25)return{label:"عالي",cls:"state-high"};
+  return{label:"عالي جدًا",cls:"state-vhigh"};
 }
 var WIND_SCALE=[
   {max:10,label:"هادئة",arrow:"#0284c7"},
@@ -701,20 +699,18 @@ function windScale(v){
   return{level:6,label:"عاصفة",arrow:"#7c3aed",cls:"wscale-6"};
 }
 var WAVE_SCALE=[
-  {max:0.5,label:"هادئ",arrow:"#3d8fb5"},
   {max:0.75,label:"هادئ",arrow:"#3f9e63"},
-  {max:1,label:"متوسط",arrow:"#c9a227"},
-  {max:1.25,label:"متوسط",arrow:"#dd8438"},
-  {max:1.6,label:"عالي",arrow:"#cf4a3f"},
-  {max:2,label:"عالي",arrow:"#b83a4b"},
-  {max:Infinity,label:"عالي",arrow:"#7e57c2"}
+  {max:1.5,label:"متوسط",arrow:"#dd8438"},
+  {max:2.25,label:"عالي",arrow:"#cf4a3f"},
+  {max:Infinity,label:"عالي جدًا",arrow:"#7e57c2"}
 ];
 function waveScale(v){
   if(v==null||isNaN(v))return{level:0,label:"—",arrow:"#94a3b8",cls:"vscale-0"};
   for(var i=0;i<WAVE_SCALE.length;i++){
-    if(v<WAVE_SCALE[i].max)return{level:i,label:WAVE_SCALE[i].label,arrow:WAVE_SCALE[i].arrow,cls:"vscale-"+i};
+    if(v<WAVE_SCALE[i].max||(i===2&&v<=WAVE_SCALE[i].max))
+      return{level:i,label:WAVE_SCALE[i].label,arrow:WAVE_SCALE[i].arrow,cls:"vscale-"+i};
   }
-  return{level:6,label:"عالي",arrow:"#7e57c2",cls:"vscale-6"};
+  return{level:3,label:"عالي جدًا",arrow:"#7e57c2",cls:"vscale-3"};
 }
 function arrowSVG(color,fromDir,size){
   return '<svg class="arrow" viewBox="0 0 48 48" aria-hidden="true" style="transform:rotate('+heading(fromDir)+'deg)">'+
@@ -937,8 +933,9 @@ function updateSourceLabels(){
     ' · <span class="sel">'+esc(CITIES[state.selected].name)+' <span class="num">'+fmt(selVal,2)+' م</span></span>'+
     '<div class="scale">'+
     '<span><i class="src-dot" style="background:#3f9e63"></i>هادئ <span class="num">&lt;0.75</span></span>'+
-    '<span><i class="src-dot" style="background:#dd8438"></i>متوسط <span class="num">0.75–1.25</span></span>'+
-    '<span><i class="src-dot" style="background:#cf4a3f"></i>عالي <span class="num">1.25+</span></span></div>';
+    '<span><i class="src-dot" style="background:#dd8438"></i>متوسط <span class="num">0.75–1.5</span></span>'+
+    '<span><i class="src-dot" style="background:#cf4a3f"></i>عالي <span class="num">1.5–2.25</span></span>'+
+    '<span><i class="src-dot" style="background:#7e57c2"></i>عالي جدًا <span class="num">&gt;2.25</span></span></div>';
   var mapCard=document.querySelector(".map-card");
   if(mapCard)mapCard.style.setProperty("--map-accent",sourceColor(state.source));
   var card=document.getElementById("modelsCard");
@@ -1073,13 +1070,13 @@ function renderCards(){
       var hPct=rainMax>0?Math.max(4,Math.min(100,v3/rainMax*100)):4;
       bars+='<i class="'+(v3>0?"":"dry")+'" title="'+safeHHMM(fh.time[j3])+' — '+fmt(v3,1)+' مم" style="height:'+hPct+'%"></i>';
     }
-    var hotCls=(vs.level>=4&&vs.level>=ws.level)?(vs.cls+" wave-hot")
+    var hotCls=(vs.level>=2&&vs.level/3>=ws.level/6)?(vs.cls+" wave-hot")
       :(ws.level>=4?(ws.cls+" wind-hot"):"");
     return '<article class="card '+hotCls+(i===state.selected?" selected":"")+'" data-i="'+i+'" tabindex="0" role="button" '+
       'aria-label="'+esc(c.name)+'" aria-pressed="'+(i===state.selected)+'">'+
       '<div class="card-head"><span class="idx num">'+(i+1)+'</span><span class="city">'+esc(c.name)+'</span>'+
       '<span class="state-chip '+st.cls+'">'+st.label+'</span>'+
-      (vs.level>=4?'<span class="wave-alert '+vs.cls+'">'+waveIcon()+'موج '+vs.label+' <span class="num">'+fmt(n.waveH,2)+' م</span></span>':"")+
+      (vs.level>=2?'<span class="wave-alert '+vs.cls+'">'+waveIcon()+'موج '+vs.label+' <span class="num">'+fmt(n.waveH,2)+' م</span></span>':"")+
       (ws.level>=4?'<span class="wind-alert '+ws.cls+'">'+windIcon()+'ريح '+ws.label+' <span class="num">'+fmt(n.windS,0)+' كم/س</span></span>':"")+
       '<span class="time num">'+safeHHMM(n.time)+'</span></div>'+
       '<div class="now">'+
@@ -1297,7 +1294,7 @@ function renderModels(){
     var lo=Math.min.apply(null,peaks.map(function(p){return p.peak;}));
     var hi=Math.max.apply(null,peaks.map(function(p){return p.peak;}));
     var main,cls;
-    if(over===peaks.length){main="تجاوز حد 1.25 م مؤكد خلال 72 ساعة";cls="state-vhigh";}
+    if(over===peaks.length){main="تجاوز حد 1.25 م مؤكد خلال 72 ساعة";cls="state-high";}
     else if(over>0){main="تجاوز حد 1.25 م محتمل خلال 72 ساعة";cls="state-high";}
     else{main="لا تجاوز لحد 1.25 م خلال 72 ساعة";cls="state-calm";}
     el.innerHTML='<span class="v-main '+cls+'">'+main+'</span>'+
@@ -1527,7 +1524,7 @@ function initMap(){
       ]}],
       marker:function(place,index,selected){
         var v=stationSourceValue(index),st=seaState(v);
-        var lvl=v==null?"":(v<0.75?" pin--calm":v<1.25?" pin--mod":" pin--vhigh");
+        var lvl=v==null?"":(v<0.75?" pin--calm":v<1.5?" pin--mod":v<=2.25?" pin--high":" pin--vhigh");
         var off=PIN_OFFSETS[index]||[0,0];
         return '<div class="pin-wrap"><span class="pin-dot"></span>'+
           '<div class="pin'+lvl+(selected?" pin--on":"")+'" title="'+esc(place.label)+
@@ -1691,8 +1688,8 @@ function fallbackCopy(text,done){
    ready-made A4 landscape PDF generated entirely in the browser. */
 var PDF_W=2480,PDF_H=1754,PDF_M=88;
 var PDF_FONT='"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif';
-var PDF_V_SOLID=["#6db3cf","#7cc493","#e6c94f","#eda254","#cf4a3f","#b83a4b","#7e57c2"];
-var PDF_V_ON=["#07303f","#0a2e1a","#422006","#431407","#ffffff","#ffffff","#ffffff"];
+var PDF_V_SOLID=["#7cc493","#eda254","#cf4a3f","#7e57c2"];
+var PDF_V_ON=["#0a2e1a","#431407","#ffffff","#ffffff"];
 var PDF_W_SOLID=["#6db3cf","#7cc493","#e6c94f","#eda254","#dd7a4a","#cf4a3f","#7e57c2"];
 var PDF_W_ON=["#07303f","#0a2e1a","#422006","#431407","#ffffff","#ffffff","#ffffff"];
 function pdfRR(ctx,x,y,w,h,r){
@@ -1805,8 +1802,6 @@ function pdfPageBase(ctx,subtitle,pageNo,pageCount){
   ctx.beginPath();ctx.moveTo(PDF_M,PDF_H-148);ctx.lineTo(PDF_W-PDF_M,PDF_H-148);ctx.stroke();
   pdfText(ctx,"بيانات استرشادية — تحذيرات الهيئة العامة للأرصاد الجوية هي المرجع الرسمي.",
     PDF_W-PDF_M,PDF_H-108,26,500,"#4d6a7e","right","rtl");
-  pdfText(ctx,"إعداد وتطوير: مهندس محمد عادل، مهندس خالد عرفات © 2026",
-    PDF_W-PDF_M,PDF_H-62,27,700,"#17344a","right","rtl");
   pdfText(ctx,"المصادر: Egypt-COFS-Monitor · Open-Meteo Marine",
     PDF_M,PDF_H-108,24,500,"#7490a3","left","rtl");
   pdfText(ctx,"صفحة "+pageNo+" من "+pageCount,
@@ -1831,9 +1826,10 @@ function pdfScaleKey(ctx,x,y,w,kind){
   pdfText(ctx,unit,ux-uw/2,cy+1,23,700,isWave?"#0c4a63":"#7c2d12","center","rtl");
   pdfText(ctx,isWave?"ارتفاع الموج":"سرعة الريح",ux-uw-18,cy,24,500,"#4d6a7e","right","rtl");
   var segs=isWave
-    ?[{t:"هادئ",r:"<0.75",c:PDF_V_SOLID[1],fg:PDF_V_ON[1],f:1.25},
-      {t:"متوسط",r:"0.75–1.25",c:PDF_V_SOLID[3],fg:PDF_V_ON[3],f:1.15},
-      {t:"عالي",r:"1.25+",c:PDF_V_SOLID[4],fg:PDF_V_ON[4],f:1}]
+    ?[{t:"هادئ",r:"<0.75",c:PDF_V_SOLID[0],fg:PDF_V_ON[0],f:1},
+      {t:"متوسط",r:"0.75–1.5",c:PDF_V_SOLID[1],fg:PDF_V_ON[1],f:1},
+      {t:"عالي",r:"1.5–2.25",c:PDF_V_SOLID[2],fg:PDF_V_ON[2],f:1},
+      {t:"عالي جدًا",r:">2.25",c:PDF_V_SOLID[3],fg:PDF_V_ON[3],f:1.15}]
     :[{t:"هادئة",r:"<10",c:PDF_W_SOLID[0],fg:PDF_W_ON[0],f:1},
       {t:"خفيفة",r:"10–19",c:PDF_W_SOLID[1],fg:PDF_W_ON[1],f:1},
       {t:"معتدلة",r:"20–29",c:PDF_W_SOLID[2],fg:PDF_W_ON[2],f:1},
@@ -1924,8 +1920,8 @@ function pdfComparePage(pageCount){
     pdfText(ctx,String(i+1),right-21,cy+1,23,700,i===state.selected?"#ffffff":"#075985","center","ltr");
     pdfText(ctx,city.name,right-56,cy,30,i===state.selected?700:600,"#17344a","right","rtl");
     /* state chip */
-    var chipBg=st.cls==="state-calm"?"#e6f4f1":(st.cls==="state-mod"?"#fbf3d9":"#fbeae8");
-    var chipFg=st.cls==="state-calm"?"#0f766e":(st.cls==="state-mod"?"#9a6206":"#b42318");
+    var chipBg=st.cls==="state-calm"?"#e6f4f1":(st.cls==="state-mod"?"#fbf3d9":(st.cls==="state-high"?"#fbeae8":"#efeaf8"));
+    var chipFg=st.cls==="state-calm"?"#0f766e":(st.cls==="state-mod"?"#9a6206":(st.cls==="state-high"?"#b42318":"#5b21b6"));
     var chipW=pdfMeasure(ctx,st.label,25,700)+40;
     ctx.fillStyle=chipBg;
     pdfRR(ctx,ranges[1].cx-chipW/2,cy-24,chipW,48,24);ctx.fill();
@@ -2265,9 +2261,9 @@ var XLSX_SHEET_NAMES=["Marsa Matruh","Alexandria Port","Ras Al Tin","Alexandria"
   "Burullus","Damietta","Port Said","Lake Bardawil","El-Arish"];
 function xlsxRisk(hsMean){
   if(hsMean==null||isNaN(hsMean))return null;
-  if(hsMean<1)return"LOW RISK";
-  if(hsMean<2)return"MODERATE RISK";
-  if(hsMean<3)return"HIGH RISK";
+  if(hsMean<0.75)return"LOW RISK";
+  if(hsMean<1.5)return"MODERATE RISK";
+  if(hsMean<=2.25)return"HIGH RISK";
   return"VERY HIGH RISK";
 }
 function circularMean(degs){
@@ -2346,7 +2342,7 @@ function drawExcelChart(station,sourceChart){
       ctx.fillStyle="#12344a";ctx.font="bold 19px Arial";ctx.textAlign="left";
       ctx.fillText(station.nameEn+" — Wave Height & Wind Speed Forecast ("+sourceChart+")",8,26);
       /* risk bands */
-      var bands=[[0,1,"#e7f4ec"],[1,2.5,"#fdf6d8"],[2.5,hsMax,"#fde8e8"]];
+      var bands=[[0,0.75,"#e7f4ec"],[0.75,1.5,"#fdf0dc"],[1.5,2.25,"#fde8e8"],[2.25,hsMax,"#efeaf8"]];
       bands.forEach(function(b){
         var top=Y(Math.min(b[1],hsMax)),bot=Y(b[0]);
         if(bot>top){ctx.fillStyle=b[2];ctx.fillRect(L,top,pw,bot-top);}
